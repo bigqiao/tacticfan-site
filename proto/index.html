@@ -48,11 +48,11 @@ function step(){
     const nx=dx/d,ny=dy/d,ov=(a.r+b.r-d)/2;
     a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
     const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-    if(rel>0){a.vx-=rel*nx*1.5;a.vy-=rel*ny*1.5;b.vx+=rel*nx*1.5;b.vy+=rel*ny*1.5;shake=6;}
+    if(rel>0){a.vx-=rel*nx*1.8;a.vy-=rel*ny*1.8;b.vx+=rel*nx*1.8;b.vy+=rel*ny*1.8;shake=6;}
   }
   // 得分：谁把球(对方)撞进对方底线
-  if(a.x>W-40&&Math.abs(a.y-H/2)<80){sb++;reset();shake=10;}
-  if(a.x<40&&Math.abs(a.y-H/2)<80){sa++;reset();shake=10;}
+  if(a.x>W-40&&Math.abs(a.y-H/2)<100){sb++;reset();shake=10;}
+  if(a.x<40&&Math.abs(a.y-H/2)<100){sa++;reset();shake=10;}
   if(sa>=3||sb>=3){sa=sb=0;reset();}
 }
 function draw(){
