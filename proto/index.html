@@ -15,6 +15,7 @@
 <h1>战术乱斗</h1>
 <div class="hint">WASD 移动 · 撞飞对面 · 先进3球赢</div>
 <canvas id="c" width="640" height="360"></canvas>
+<audio id="goalSnd" src="goal.wav"></audio>
 <div class="score"><span id="s1">0</span> : <span id="s2">0</span></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
@@ -25,6 +26,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 function mk(x,y,col){return {x,y,vx:0,vy:0,col,r:R};}
 let a=mk(120,H/2,'#e94560'),b=mk(W-120,H/2,'#43d9ad');
 let sa=0,sb=0,shake=0;
+const goalSnd=document.getElementById('goalSnd');
 function reset(){a.x=120;a.y=H/2;b.x=W-120;b.y=H/2;a.vx=a.vy=b.vx=b.vy=0;}
 function step(){
   // 输入：简单加速
@@ -50,8 +52,8 @@ function step(){
     if(rel>0){a.vx-=rel*nx*1.8;a.vy-=rel*ny*1.8;b.vx+=rel*nx*1.8;b.vy+=rel*ny*1.8;shake=6;}
   }
   // 得分：谁把球(对方)撞进对方底线
-  if(a.x>W-40&&Math.abs(a.y-H/2)<100){sb++;reset();shake=10;}
-  if(a.x<40&&Math.abs(a.y-H/2)<100){sa++;reset();shake=10;}
+  if(a.x>W-40&&Math.abs(a.y-H/2)<100){sb++;reset();shake=10;goalSnd();}
+  if(a.x<40&&Math.abs(a.y-H/2)<100){sa++;reset();shake=10;goalSnd();}
   if(sa>=3||sb>=3){sa=sb=0;reset();}
 }
 function draw(){
