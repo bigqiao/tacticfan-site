@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>战术乱斗 proto</title>
+<style>
+  body{margin:0;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;font-family:-apple-system,"PingFang SC",sans-serif;color:#eee}
+  h1{font-size:20px;letter-spacing:6px;margin:18px 0 6px;background:linear-gradient(90deg,#e94560,#ff9f43);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hint{font-size:12px;color:#8889;margin-bottom:8px}
+  canvas{background:#16213e;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .score{margin-top:10px;font-size:14px;color:#e94560;letter-spacing:2px}
+</style>
+</head>
+<body>
+<h1>战术乱斗</h1>
+<div class="hint">WASD 移动 · 撞飞对面 · 先进3球赢</div>
+<canvas id="c" width="640" height="360"></canvas>
+<div class="score"><span id="s1">0</span> : <span id="s2">0</span></div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const W=640,H=360,R=16;
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function mk(x,y,col){return {x,y,vx:0,vy:0,col,r:R};}
+let a=mk(120,H/2,'#e94560'),b=mk(W-120,H/2,'#43d9ad');
+let sa=0,sb=0,shake=0;
+function reset(){a.x=120;a.y=H/2;b.x=W-120;b.y=H/2;a.vx=a.vy=b.vx=b.vy=0;}
+function step(){
+  // 输入：简单加速
+  const sp=0.5,fr=0.96;
+  if(keys['w'])a.vy-=sp; if(keys['s'])a.vy+=sp;
+  if(keys['a'])a.vx-=sp; if(keys['d'])a.vx+=sp;
+  // AI：追球
+  const ball={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  b.vx+=(ball.x-b.x)*0.004; b.vy+=(ball.y-b.y)*0.004;
+  for(const p of [a,b]){
+    p.vx*=fr;p.vy*=fr;
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<p.r){p.x=p.r;p.vx*=-0.8}
+    if(p.x>W-p.r){p.x=W-p.r;p.vx*=-0.8}
+    if(p.y<p.r){p.y=p.r;p.vy*=-0.8}
+    if(p.y>H-p.r){p.y=H-p.r;p.vy*=-0.8}
+  }
+  // 碰撞：弹开+冲量
+  let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  if(d<a.r+b.r&&d>0){
+    const nx=dx/d,ny=dy/d,ov=(a.r+b.r-d)/2;
+    a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+    const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+    if(rel>0){a.vx-=rel*nx*1.5;a.vy-=rel*ny*1.5;b.vx+=rel*nx*1.5;b.vy+=rel*ny*1.5;shake=6;}
+  }
+  // 得分：谁把球(对方)撞进对方底线
+  if(a.x>W-40&&Math.abs(a.y-H/2)<80){sb++;reset();shake=10;}
+  if(a.x<40&&Math.abs(a.y-H/2)<80){sa++;reset();shake=10;}
+  if(sa>=3||sb>=3){sa=sb=0;reset();}
+}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  const sx=shake?(Math.random()-0.5)*shake:0,sy=shake?(Math.random()-0.5)*shake:0;
+  shake*=0.85;
+  cx.save();cx.translate(sx,sy);
+  // 中线
+  cx.strokeStyle='#ffffff18';cx.setLineDash([8,10]);
+  cx.beginPath();cx.moveTo(W/2,20);cx.lineTo(W/2,H-20);cx.stroke();
+  // 球门
+  cx.strokeStyle='#e9456055';cx.strokeRect(W-42,H/2-80,30,160);
+  cx.strokeStyle='#43d9ad55';cx.strokeRect(12,H/2-80,30,160);
+  for(const p of [a,b]){
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);
+    cx.fillStyle=p.col;cx.fill();
+  }
+  cx.restore();
+  document.getElementById('s1').textContent=sa;
+  document.getElementById('s2').textContent=sb;
+}
+(function loop(){step();draw();requestAnimationFrame(loop);})();
+</script>
+</body>
+</html>
