@@ -31,9 +31,8 @@ function step(){
   const sp=0.5,fr=0.96;
   if(keys['w'])a.vy-=sp; if(keys['s'])a.vy+=sp;
   if(keys['a'])a.vx-=sp; if(keys['d'])a.vx+=sp;
-  // AI：追球
-  const ball={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-  b.vx+=(ball.x-b.x)*0.004; b.vy+=(ball.y-b.y)*0.004;
+  // AI：绕到红球后面推它——追中点太蠢，直接追红球还老顶牛
+  b.vx+=(a.x+40-b.x)*0.003; b.vy+=(a.y-b.y)*0.003;
   for(const p of [a,b]){
     p.vx*=fr;p.vy*=fr;
     p.x+=p.vx;p.y+=p.vy;
