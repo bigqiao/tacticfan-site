@@ -113,8 +113,13 @@ function loop(){
   rings=rings.filter(r=>r.r<r.R+40);
 
   // 目标：30秒内吹满20朵
-  if(plant.up&&score>=goal){plant.up=false;plant.cool=60*99;score=goal}
-  if(--left<0&&!plant.up&&plant.cool<0){left=60*30;score=0;document.getElementById('score').textContent=0}
+  let won=false;
+  if(plant.up&&score>=goal){won=true}
+  if(won){
+    ctx.fillStyle='rgba(255,255,255,0.9)';ctx.font='20px sans-serif';ctx.textAlign='center';
+    ctx.fillText('过了！'+score+'朵',W/2,H*0.3);
+  }
+  if(--left<0&&score<goal){left=60*30;score=0;document.getElementById('score').textContent=0}
 
   requestAnimationFrame(loop);
 }
