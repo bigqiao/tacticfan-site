@@ -23,7 +23,7 @@ const keys={};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 
-let puffs=[],rings=[],score=0,wind=0,blow=0,t=0;
+let puffs=[],rings=[],score=0,wind=0,blow=0,t=0,goal=20,left=60*30;
 // 一朵蒲公英在中间，绒毛待吹
 let plant={x:0,y:0,n:9,up:true,cool:0};
 
@@ -59,7 +59,7 @@ function loop(){
     if(plant.n<=0){plant.up=false}
     blow=0;
   }
-  if(!plant.up&&--plant.cool<0){plant.up=true;plant.n=9}
+  if(!plant.up&&--plant.cool<0){plant.up=true;plant.n=9;plant.cool=60}
 
   // 光圈
   if(t%240===0)rings.push({x:Math.random()*W*0.7+W*0.15,y:Math.random()*H*0.4+H*0.15,r:0,R:60+Math.random()*50,done:false});
@@ -68,11 +68,11 @@ function loop(){
   for(const p of puffs){
     p.life++;
     p.vy+=0.012; // 微重力，像羽毛
-    p.vx+=wind*0.03+Math.sin(t*0.05+p.spin)*0.01;
+    p.vx+=wind*0.06+Math.sin(t*0.05+p.spin)*0.01;
     p.vy*=0.995;p.vx*=0.995;
     p.x+=p.vx;p.y+=p.vy;p.spin+=0.02;
     for(const r of rings){
-      if(!r.done&&Math.abs(Math.hypot(p.x-r.x,p.y-r.y)-r.r)<12){r.done=true;score++;document.getElementById('score').textContent=score;
+      if(!r.done&&Math.abs(Math.hypot(p.x-r.x,p.y-r.y)-r.r)<18){r.done=true;score++;document.getElementById('score').textContent=score;
         // 穿过光圈给个向上的小助力
         p.vy-=0.6;}
     }
@@ -111,6 +111,10 @@ function loop(){
     ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.283);ctx.stroke();
   }
   rings=rings.filter(r=>r.r<r.R+40);
+
+  // 目标：30秒内吹满20朵
+  if(plant.up&&score>=goal){plant.up=false;plant.cool=60*99;score=goal}
+  if(--left<0&&!plant.up&&plant.cool<0){left=60*30;score=0;document.getElementById('score').textContent=0}
 
   requestAnimationFrame(loop);
 }
